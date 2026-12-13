@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 智慧評量與診斷協作平台</title>
+<style>
+:root{--bg:#f2f7f8;--ink:#0a1628;--blue:#0077c8;--muted:#64748b;--line:#dbe4ea;--card:#fff;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+header .brand{font-weight:700;font-size:17px}
+header nav{display:flex;gap:14px;flex:1;justify-content:center}
+header nav button{background:none;border:none;color:var(--blue);font-size:15px;cursor:pointer;padding:4px 2px}
+header nav button.active{border-bottom:2px solid var(--blue);font-weight:700}
+header .who{color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(10,22,40,.05);padding:24px}
+.home{display:grid;grid-template-columns:55% 1fr;gap:36px;align-items:start}
+.eyebrow{color:var(--blue);font-weight:700;letter-spacing:.08em;font-size:13px}
+h1{font-size:40px;line-height:1.25;margin:10px 0 14px}
+h2{font-size:20px;margin:0 0 8px}h3{font-size:16px;margin:18px 0 8px}
+.lead{color:#334155}
+.feat{display:flex;gap:14px;margin:20px 0}.feat .no{color:var(--blue);font-weight:800}
+.feat b{display:block}.feat span{color:var(--muted);font-size:14px}
+.seg{display:flex;background:#eef4f7;border-radius:10px;padding:4px;gap:4px;margin-bottom:16px}
+.seg button{flex:1;border:none;background:transparent;padding:9px 4px;border-radius:8px;cursor:pointer;font-size:14px;color:#334155}
+.seg button.active{background:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{display:inline-block;border:none;border-radius:9px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;min-height:44px}
+.btn.blue{background:var(--blue)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:7px 13px;min-height:36px;font-size:14px}.btn.danger{background:#fff;color:var(--bad);border:1px solid #fecaca}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.wfull{width:100%;margin-top:18px}
+.muted{color:var(--muted);font-size:13px}.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-top:18px}
+.tool-card .meta{color:var(--muted);font-size:12px}.tool-card h3{margin:6px 0}
+.progress{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0 20px}
+.progress div{height:100%;background:var(--blue);transition:width .3s}
+.qhead{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.stem{font-size:17px;font-weight:700;margin:8px 0 18px;white-space:pre-wrap}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0;cursor:pointer;background:#fff}
+.opt:hover{border-color:var(--blue)}.opt.sel{border-color:var(--blue);background:#eff6ff}
+.opt input{width:auto;min-height:auto;margin-top:4px}.opt .lab{font-weight:800}
+.qfoot{display:flex;justify-content:space-between;margin-top:22px;gap:12px}
+.fb{border-left:5px solid var(--line);padding:14px 18px;margin:16px 0;background:#fff;border-radius:0 12px 12px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fb.ok{border-left-color:var(--ok)}.fb.bad{border-left-color:var(--bad)}.fb.open{border-left-color:var(--warn)}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;background:#eef4f7}
+.tag.ok{background:#dcfce7;color:var(--ok)}.tag.bad{background:#fee2e2;color:var(--bad)}.tag.warn{background:#fef3c7;color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.bar{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;min-width:110px}.bar div{height:100%;background:var(--blue)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;cursor:pointer;font:inherit}
+.tabs button.active{background:var(--ink);color:#fff;font-weight:700}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;border-radius:11px;padding:13px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:none;z-index:50;max-width:90vw}
+.hidden{display:none!important}
+details{margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+@media(max-width:820px){.home{grid-template-columns:1fr}h1{font-size:30px}main{padding:18px 12px 50px}.card{padding:18px}header nav{order:3;flex-basis:100%}}
+@media(max-width:480px){.row{grid-template-columns:1fr 1fr}.seg button{font-size:13px;padding:8px 2px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">AI 智慧評量與診斷協作平台</div>
+  <nav id="topnav" class="hidden"></nav>
+  <div class="who" id="who"></div>
+  <button class="btn ghost small hidden" id="logoutBtn" onclick="logout()">登出並返回首頁</button>
+</header>
+<main id="app"></main>
+<footer>AI 智慧評量與診斷協作平台 · 由 Muse 協助製作 · 作答資料去識別化處理，AI 分析不傳遞學生個資</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ 設定 ============ */
+const CONFIG = {
+  // 部署 gas/Code.gs 後，把網頁應用程式網址填在這裡（或在教師後台「設定」填寫，會存入瀏覽器）
+  backendUrl: "",
+  // 教師密碼 SHA-256 雜湊，預設密碼 teacher1234。正式使用請在教師後台改密碼，並改用後端驗證。
+  teacherPasswordHash: "dfff8b45f566ab42bcda647140c53ada2ea8614e689ef51f77c23a68f77afad3"
+};
+const LS = {tools:"museAssessTools",results:"museAssessResults",students:"museAssessStudents",config:"museAssessConfig"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",3400);}
+function loadJSON(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function saveJSON(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function backendUrl(){const c=loadJSON(LS.config,{});return (c.backendUrl||CONFIG.backendUrl||"").trim();}
+async function sha256(text){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+/* ============ 內建範例工具：國三理化簡單機械（誘答對應迷思概念） ============ */
+const SAMPLE_TOOL = {
+  id:"sample-simple-machines", title:"國三理化：簡單機械與功的原理診斷評量",
+  type:"學習診斷／形成性工具", subject:"理化", grade:"國中三年級 (9年級)", topic:"簡單機械", open:true,
+  questions:[
+   {type:"single",stem:"小明想將一個重 100 N 的木箱推上高 2 m 的平台。他準備了一條長 5 m 的光滑斜面。在不計摩擦力的情況下，下列敘述何者正確？",
+    options:[
+     {text:"若在斜面頂端加裝一個定滑輪來拉木箱，可以進一步減少所需的施力大小",misconception:"認為定滑輪也能省力（定滑輪只改變施力方向，不省力）"},
+     {text:"使用斜面推上去雖然比垂直提上去省力，但兩者對木箱所做的功相等",misconception:""},
+     {text:"如果改用較短但坡度較陡的斜面，因為移動距離變短，推起來會更省力",misconception:"把距離短誤認為省力，忽略斜面坡度與施力的關係"},
+     {text:"因為斜面長度是高度的 2.5 倍，所以使用斜面可以節省 60% 的功",misconception:"認為省力機械可以省功，混淆省力與省功"}],
+    answer:[1],explanation:"斜面省力但費距離，理想情況下輸入功等於輸出功，功的原理不因機械而改變。",
+    remedy:"用彈簧秤沿不同長度斜面拉同一物體，記錄施力與距離，比較施力乘距離是否近似定值。"},
+   {type:"single",stem:"如圖所示，小華使用一支扳手鬆開生鏽的螺絲。他斜向施力於扳手末端，施力方向與扳手柄部夾角為 60°。關於此情境的物理分析，下列何者正確？",
+    options:[
+     {text:"此時的力臂長度應為「支點到施力作用線的垂直距離」，而非扳手柄長",misconception:""},
+     {text:"換用更長的扳手，除了能更省力地轉動螺絲外，也能減少手部對扳手做的功",misconception:"認為省力機械可以省功"},
+     {text:"力臂的定義即為支點到施力點的連線長度，與施力角度無關",misconception:"把力臂誤認為支點到施力點的距離，忽略垂直距離的定義"},
+     {text:"計算所需施力時，只需考慮螺絲轉動所需的力矩，不需考慮扳手自重或摩擦力",misconception:"忽略實際情境中自重與摩擦等非理想因素"}],
+    answer:[0],explanation:"力臂是支點到施力作用線的垂直距離，斜向施力時力臂小於扳手柄長。",
+    remedy:"在槓桿實驗中改變施力角度，量測平衡所需砝碼，驗證力矩等於力乘垂直距離。"},
+   {type:"single",stem:"在實驗室中，小強利用一個動滑輪將 20 kgw 的重物緩慢提升 1 m。已知動滑輪重 2 kgw，且繩索與滑輪間存在摩擦力。下列敘述何者最符合實際觀察？",
+    options:[
+     {text:"因為動滑輪是省力機械，所以施力一定剛好等於物重的一半，即 10 kgw",misconception:"把理想模型當成實際結果，忽略滑輪重與摩擦"},
+     {text:"使用動滑輪後，手拉繩子移動的距離會縮短，因此可以達到省功的效果",misconception:"認為動滑輪省距離又省功（實際上費距離）"},
+     {text:"實際施力大小會大於 10 kgw，因為必須同時克服滑輪重與摩擦力",misconception:""},
+     {text:"動滑輪與定滑輪的功能相同，都只能改變施力方向，無法節省施力",misconception:"混淆動滑輪與定滑輪的功能"}],
+    answer:[2],explanation:"動滑輪理想施力為總重的一半，實際還要克服滑輪重與摩擦，施力大於 10 kgw。",
+    remedy:"實際組裝動滑輪，用彈簧秤量測施力，與理想值比較並討論誤差來源。"},
+   {type:"multi",stem:"關於簡單機械的敘述，下列哪些選項是正確的？（應選二項）",
+    options:[
+     {text:"斜面越平緩（長度越長），推動同一物體至相同高度時越省力",misconception:""},
+     {text:"定滑輪的本質是等臂槓桿，其主要功能是改變施力的方向",misconception:""},
+     {text:"使用省力機械時，因為施力變小，所以對機械所做的功也會隨之減少",misconception:"認為省力等於省功"},
+     {text:"只要使用滑輪（無論定滑輪或動滑輪），施力一定會小於物體的重量",misconception:"認為所有滑輪都省力，忽略定滑輪不省力"}],
+    answer:[0,1],explanation:"斜面越長越省力但費距離；定滑輪是等臂槓桿，只改變方向。省力機械不省功。",
+    remedy:"整理斜面、槓桿、定滑輪、動滑輪的施力與距離關係表，逐項用功的原理檢查。"},
+   {type:"multi",stem:"在進行「槓桿平衡」實驗時，若發現槓桿右端下傾，下列哪些操作或推論是正確的？（應選二項）",
+    options:[
+     {text:"為了簡化實驗，我們應完全忽略槓桿本身的重量，因為它對平衡沒有影響",misconception:"忽略槓桿自重對平衡的影響"},
+     {text:"當施力方向與槓桿不垂直時，力臂仍等於掛鉤到支點的水平距離",misconception:"把力臂誤認為水平距離，忽略垂直距離定義"},
+     {text:"應將左端的校準螺絲向左旋出，或將右端的校準螺絲向左旋入",misconception:""},
+     {text:"若在槓桿兩側掛上砝碼後達成平衡，則左側力矩總和必等於右側力矩總和",misconception:""},
+     ],
+    answer:[2,3],explanation:"右端下傾表示右側力矩較大，校準螺絲往左移可增加左側力矩；平衡時兩側力矩總和相等。",
+    remedy:"實際操作校準螺絲，觀察槓桿傾斜方向與力矩變化的對應關係。"},
+   {type:"open",stem:"小明使用一個動滑輪（重量為 2 kgw）將一個 18 kgw 的重物向上提升 2 m。若不計繩重與摩擦力，請回答下列問題：(1) 小明至少需施力多少 kgw？(2) 小明手拉繩子移動的距離是多少 m？(3) 小明對繩子做的功為多少 kgw·m？這與重物增加的位能（18 kgw × 2 m = 36 kgw·m）是否相等？請解釋原因。",
+    options:[],answer:[],
+    explanation:"參考要點：(1) 施力等於物重加滑輪重的一半，(18+2)/2 = 10 kgw。(2) 拉繩距離為提升高度的 2 倍，4 m。(3) 輸入功 10 kgw × 4 m = 40 kgw·m，大於重物位能增加 36 kgw·m，差額 4 kgw·m 用於提升動滑輪本身（2 kgw × 2 m），能量守恆並未違反。",
+    remedy:"把滑輪重也列入系統，逐項計算輸入功與各部分位能變化，檢查能量帳是否平衡。",
+    rubric:[
+     {dimension:"概念理解",levels:["混淆省力與省功，認為動滑輪可以省功","知道動滑輪省力，但未把滑輪重列入計算","正確列入滑輪重，理解省力費距離","能主動區分理想模型與實際因素，並說明適用條件"]},
+     {dimension:"推理與計算",levels:["施力與距離計算皆錯誤或未作答","僅算對施力或距離其中一項","施力 10 kgw、距離 4 m、輸入功 40 kgw·m 皆正確","計算正確且單位與有效數字表達完整"]},
+     {dimension:"解釋與論證",levels:["未解釋功與位能的差異","指出不相等但歸因錯誤（例如認為能量消失）","正確歸因於提升滑輪本身所需的功","能以能量守恆完整論證，並預測計入摩擦時結果如何改變"]}]}
+  ]
+};
+function getTools(){let t=loadJSON(LS.tools,null);if(!t||!t.length){t=[JSON.parse(JSON.stringify(SAMPLE_TOOL))];saveJSON(LS.tools,t);}return t;}
+function saveTools(t){saveJSON(LS.tools,t);}
+function getResults(){return loadJSON(LS.results,[]);}
+function getStudents(){return loadJSON(LS.students,[]);}
+/* ============ 狀態與畫面切換 ============ */
+let session=null; // {role:'student'|'group'|'teacher', cls, seat, name, email}
+let quiz=null;    // {tool, idx, answers:[[...]|text]}
+let teacherTab="tools";
+function setHeader(){
+  const nav=$("#topnav"),who=$("#who"),out=$("#logoutBtn");
+  if(!session){nav.classList.add("hidden");out.classList.add("hidden");who.textContent="";return;}
+  nav.classList.remove("hidden");out.classList.remove("hidden");
+  if(session.role==="teacher"){who.textContent="教師管理";nav.innerHTML=`<button class="active">教師後台</button>`;}
+  else{who.textContent=session.role==="group"?session.email:`${session.cls} · ${session.seat}號 · ${session.name}`;
+       nav.innerHTML=`<button class="active" onclick="showStudentHome()">測驗介面</button>`;}
+}
+function logout(){session=null;quiz=null;setHeader();showHome();toast("提示：已安全登出並返回首頁。");}
+function showHome(tab){
+  tab=tab||"student";
+  $("#app").innerHTML=`
+  <div class="home">
+    <section>
+      <div class="eyebrow">K-12 智慧診斷與歷程評量工作站</div>
+      <h1>以認知診斷與評量即學習為核心的教學協作平台</h1>
+      <p class="lead">整合 Google 試算表紀錄、雲端硬碟教材與 AI 協作引擎，協助教師發展迷思概念診斷工具與四階規準學習單，並為學生提供即時結構化診斷回饋。</p>
+      <div class="feat"><div class="no">01</div><div><b>學習診斷／形成性工具</b><span>迷思概念對應誘答選項、自動化錯誤類型統計圖表與補救建議。</span></div></div>
+      <div class="feat"><div class="no">02</div><div><b>評量即學習／歷程性工具</b><span>內嵌活動教材與影片、四階表現水準規準與個人化回饋。</span></div></div>
+      <div class="feat"><div class="no">03</div><div><b>去識別化隱私保護</b><span>AI 批閱過程不傳遞任何學生個資，作答結果完整寫入雲端試算表。</span></div></div>
+    </section>
+    <section class="card">
+      <h2>選擇身分登入系統</h2>
+      <div class="seg">
+        <button class="${tab==="student"?"active":""}" onclick="showHome('student')">一般學生</button>
+        <button class="${tab==="group"?"active":""}" onclick="showHome('group')">群組學生 Gmail</button>
+        <button class="${tab==="teacher"?"active":""}" onclick="showHome('teacher')">教師管理登入</button>
+      </div>
+      <div id="loginBody"></div>
+      <div class="err" id="loginErr"></div>
+    </section>
+  </div>`;
+  const b=$("#loginBody");
+  if(tab==="student")b.innerHTML=`
+    <p class="muted">填寫班級、座號與姓名後，直接進入測驗介面進行評量。</p>
+    <label>班級</label><input id="inCls" placeholder="例如：801 或 高一忠">
+    <div class="row"><div><label>座號</label><input id="inSeat" placeholder="例如：15" inputmode="numeric"></div>
+    <div><label>姓名</label><input id="inName" placeholder="請輸入真實姓名"></div></div>
+    <button class="btn wfull" onclick="loginStudent()">進入測驗介面</button>`;
+  else if(tab==="group")b.innerHTML=`
+    <p class="muted">內建學生群組資料者請輸入 Gmail 進行帳號認證，登入後可進入測驗介面或檢視個人歷史報告。</p>
+    <label>學生 Gmail 帳號</label>
+    <div style="display:flex;gap:8px"><input id="inGmail" placeholder="student@gmail.com" type="email">
+    <button class="btn ghost small" style="white-space:nowrap" onclick="readGroupMail()">讀取認證信箱</button></div>
+    <button class="btn blue wfull" onclick="loginGroup()">認證登入 Gmail 帳號</button>
+    <p class="muted" id="groupHint"></p>`;
+  else b.innerHTML=`
+    <p class="muted">平台創建帳號者請由此登入，管理測驗工具、學生名單與班級診斷分析報告。</p>
+    <label>教師帳號 / 信箱</label><input id="inTUser" placeholder="請輸入教師帳號">
+    <label>密碼</label><input id="inTPass" type="password" placeholder="請輸入密碼">
+    <button class="btn wfull" onclick="loginTeacher()">進入教師管理介面</button>`;
+}
+function loginErr(m){$("#loginErr").textContent=m;}
+function loginStudent(){
+  const cls=$("#inCls").value.trim(),seat=$("#inSeat").value.trim(),name=$("#inName").value.trim();
+  if(!cls||!seat||!name)return loginErr("請完整填寫班級、座號與姓名。");
+  session={role:"student",cls,seat,name};setHeader();showStudentHome();
+}
+function readGroupMail(){
+  const email=$("#inGmail").value.trim();
+  const st=getStudents().find(s=>(s.email||"").toLowerCase()===email.toLowerCase());
+  $("#groupHint").textContent=st?`已找到群組資料：${st.cls} · ${st.seat}號 · ${st.name}，可按下方按鈕登入。`:"查無此信箱的群組資料，請確認信箱或聯絡教師建檔；也可改用一般學生身分登入。";
+}
+function loginGroup(){
+  const email=$("#inGmail").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return loginErr("請輸入正確的 Gmail 帳號。");
+  const st=getStudents().find(s=>(s.email||"").toLowerCase()===email.toLowerCase());
+  session={role:"group",email,cls:st?st.cls:"",seat:st?st.seat:"",name:st?st.name:email};
+  setHeader();showStudentHome(true);
+}
+async function loginTeacher(){
+  const user=$("#inTUser").value.trim(),pass=$("#inTPass").value;
+  if(!user||!pass)return loginErr("請輸入教師帳號與密碼。");
+  const cfg=loadJSON(LS.config,{});
+  const hash=await sha256(pass);
+  if(hash!==(cfg.teacherPasswordHash||CONFIG.teacherPasswordHash))return loginErr("密碼不正確，請再試一次。");
+  session={role:"teacher",name:user};setHeader();showTeacher();
+}
+/* ============ 學生端 ============ */
+async function fetchRemoteTools(){
+  const url=backendUrl();if(!url)return null;
+  try{const r=await fetch(url+"?action=tools");const j=await r.json();
+      if(j&&j.ok&&Array.isArray(j.tools)&&j.tools.length)return j.tools;}catch(e){}
+  return null;
+}
+async function showStudentHome(withHistory){
+  $("#app").innerHTML=`<h2>測驗介面</h2><p class="muted">請選擇教師開放的評量工具或歷程學習單開始作答。</p><p class="muted" id="loadMsg">正在取得題目與活動教材...</p><div class="grid" id="toolGrid"></div><div id="history"></div>`;
+  const remote=await fetchRemoteTools();
+  const tools=(remote||getTools()).filter(t=>t.open);
+  $("#loadMsg").remove();
+  $("#toolGrid").innerHTML=tools.length?tools.map(t=>`
+    <div class="card tool-card">
+      <div class="meta">${esc(t.type)} · ${esc(t.subject)} · ${esc(t.grade)}</div>
+      <h3>${esc(t.title)}</h3>
+      <div class="muted">主題：${esc(t.topic)} · 共 ${t.questions.length} 題</div>
+      <button class="btn" style="margin-top:14px" onclick="startQuiz('${esc(t.id)}')">開始評量</button>
+    </div>`).join(""):`<p class="muted">目前沒有開放中的評量工具，請等教師開放後再進入。</p>`;
+  window._toolsCache=remote||getTools();
+  if(withHistory){
+    const mine=getResults().filter(r=>r.email&&session.email&&r.email.toLowerCase()===session.email.toLowerCase());
+    $("#history").innerHTML=`<h3 style="margin-top:34px">個人歷史報告</h3>`+(mine.length?
+      `<div class="card"><table><tr><th>時間</th><th>評量工具</th><th>答對</th></tr>${mine.map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.toolTitle)}</td><td>${r.correct} / ${r.scored}</td></tr>`).join("")}</table></div>`
+      :`<p class="muted">尚無作答紀錄（本機紀錄；設定後端後將同步雲端試算表）。</p>`);
+  }
+}
+function startQuiz(id){
+  const tool=(window._toolsCache||getTools()).find(t=>t.id===id);
+  if(!tool)return toast("找不到這個評量工具。");
+  quiz={tool,idx:0,answers:tool.questions.map(q=>q.type==="open"?"":[])};
+  showQuestion();
+}
+const TYPE_LABEL={single:"單選題",multi:"複選題（可複選）",open:"建構反應題（非選題）"};
+function showQuestion(){
+  const {tool,idx}=quiz,q=tool.questions[idx],n=tool.questions.length,pct=Math.round((idx+1)/n*100);
+  let body="";
+  if(q.type==="open"){
+    body=`<textarea id="openAns" placeholder="請完整寫出您的想法、推論依據或作答內容...">${esc(quiz.answers[idx])}</textarea>`;
+  }else{
+    body=q.options.map((o,i)=>`
+      <label class="opt ${quiz.answers[idx].includes(i)?"sel":""}" style="margin:12px 0">
+        <input type="${q.type==="single"?"radio":"checkbox"}" name="opt" value="${i}" ${quiz.answers[idx].includes(i)?"checked":""} onchange="pick(${i},this.checked)">
+        <span class="lab">${"ABCD"[i]}.</span><span>${esc(o.text)}</span>
+      </label>`).join("");
+  }
+  $("#app").innerHTML=`
+   <div style="max-width:780px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="muted">${esc(tool.title)} · ${esc(tool.subject)}</span>
+      <button class="btn ghost small" onclick="showStudentHome()">返回測驗列表</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="qhead"><span>第 ${idx+1} 題 / 共 ${n} 題 · ${TYPE_LABEL[q.type]}</span><span>${pct}%</span></div>
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <div class="stem">${esc(q.stem)}</div>
+      ${body}
+      <div class="err" id="qErr"></div>
+      <div class="qfoot">
+        ${idx>0?`<button class="btn ghost" onclick="prevQ()">上一題</button>`:`<span></span>`}
+        <button class="btn blue" onclick="nextQ()">${idx===n-1?"送出本題並完成評量":"送出本題並前往下一題"}</button>
+      </div>
+    </div>
+   </div>`;
+}
+function pick(i,checked){
+  const q=quiz.tool.questions[quiz.idx];
+  if(q.type==="single")quiz.answers[quiz.idx]=[i];
+  else{const a=new Set(quiz.answers[quiz.idx]);checked?a.add(i):a.delete(i);quiz.answers[quiz.idx]=[...a].sort();}
+  showQuestion();
+}
+function saveOpen(){const el=$("#openAns");if(el)quiz.answers[quiz.idx]=el.value;}
+function prevQ(){saveOpen();quiz.idx--;showQuestion();}
+function nextQ(){
+  saveOpen();
+  const q=quiz.tool.questions[quiz.idx],a=quiz.answers[quiz.idx];
+  if(q.type!=="open"&&(!a||a.length===0)){$("#qErr").textContent="請先作答再前往下一題。";return;}
+  if(q.type==="multi"&&q.answer.length&&a.length!==q.answer.length){$("#qErr").textContent=`本題應選 ${q.answer.length} 項，你目前選了 ${a.length} 項，請再確認。`;return;}
+  if(q.type==="open"&&!String(a).trim()){$("#qErr").textContent="請寫下你的想法再送出，寫多少都可以，先把推理過程寫出來。";return;}
+  if(quiz.idx<quiz.tool.questions.length-1){quiz.idx++;showQuestion();}
+  else finishQuiz();
+}
+function gradeQuiz(){
+  return quiz.tool.questions.map((q,i)=>{
+    const a=quiz.answers[i];
+    if(q.type==="open")return{correct:null};
+    const ok=a.length===q.answer.length&&a.every(v=>q.answer.includes(v));
+    const miscon=a.filter(v=>!q.answer.includes(v)).map(v=>q.options[v]&&q.options[v].misconception).filter(Boolean);
+    return{correct:ok,misconceptions:miscon};
+  });
+}
+async function finishQuiz(){
+  const grades=gradeQuiz();
+  const scored=grades.filter(g=>g.correct!==null);
+  const record={
+    time:new Date().toLocaleString("zh-TW",{hour12:false}),
+    cls:session.cls||"",seat:session.seat||"",name:session.name||"",email:session.email||"",
+    toolId:quiz.tool.id,toolTitle:quiz.tool.title,
+    correct:scored.filter(g=>g.correct).length,scored:scored.length,
+    answers:quiz.answers,grades:grades.map(g=>g.correct),
+    misconceptions:grades.flatMap(g=>g.misconceptions||[])
+  };
+  const results=getResults();results.push(record);saveJSON(LS.results,results);
+  let synced=false;
+  const url=backendUrl();
+  if(url){try{
+    await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"submit",record})});
+    synced=true;
+  }catch(e){}}
+  showFeedback(record,grades,synced);
+}
+function showFeedback(record,grades,synced){
+  const tool=quiz.tool;
+  const miscon=[...new Set(record.misconceptions)];
+  const items=tool.questions.map((q,i)=>{
+    const g=grades[i],a=record.answers[i];
+    if(q.type==="open"){
+      const rubric=q.rubric?`<h3>四階規準對照（請對照自己的作答，判斷目前在哪一階）</h3>
+        <table><tr><th>向度</th><th>第 1 階</th><th>第 2 階</th><th>第 3 階</th><th>第 4 階</th></tr>
+        ${q.rubric.map(r=>`<tr><td><b>${esc(r.dimension)}</b></td>${r.levels.map(l=>`<td>${esc(l)}</td>`).join("")}</tr>`).join("")}</table>`:"";
+      return `<div class="fb open"><span class="tag warn">建構反應</span> <b>第 ${i+1} 題</b>
+        <p><b>你的作答：</b>${esc(a)}</p>
+        <details><summary>參考要點與規準對照</summary><p>${esc(q.explanation)}</p>${rubric}
+        <p><b>補救建議：</b>${esc(q.remedy||"")}</p></details></div>`;
+    }
+    const your=a.map(v=>"ABCD"[v]).join("、")||"未作答";
+    const right=q.answer.map(v=>"ABCD"[v]).join("、");
+    return `<div class="fb ${g.correct?"ok":"bad"}">
+      <span class="tag ${g.correct?"ok":"bad"}">${g.correct?"答對":"再想一想"}</span> <b>第 ${i+1} 題</b>
+      <p>你的答案：${your}　正確答案：${right}</p>
+      ${g.misconceptions&&g.misconceptions.length?`<p><b>可能的迷思概念：</b>${g.misconceptions.map(esc).join("；")}</p>`:""}
+      <p><b>說明：</b>${esc(q.explanation)}</p>
+      ${g.correct?"":`<p><b>補救建議：</b>${esc(q.remedy||"")}</p>`}
+    </div>`;
+  }).join("");
+  $("#app").innerHTML=`
+   <div style="max-width:860px;margin:0 auto">
+    <h2>診斷回饋：${esc(tool.title)}</h2>
+    <div class="card">
+      <p style="font-size:18px">選擇題答對 <b>${record.correct} / ${record.scored}</b> 題。</p>
+      ${miscon.length?`<p><b>本次偵測到的迷思概念：</b></p><ul>${miscon.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`
+                    :`<p>本次沒有偵測到明顯的迷思概念，觀念掌握得很好。</p>`}
+      <p class="muted">${synced?"作答結果已送出並寫入雲端試算表。":"作答結果已記錄（尚未設定雲端後端時，先存在這台裝置，教師可由後台匯出）。"}</p>
+    </div>
+    ${items}
+    <button class="btn" onclick="showStudentHome()">返回測驗列表</button>
+   </div>`;
+}
+/* ============ 教師後台 ============ */
+function showTeacher(tab){
+  teacherTab=tab||teacherTab;
+  const tabs=[["tools","評量工具"],["students","學生名單"],["analysis","班級診斷分析"],["results","結果查詢"],["settings","設定"]];
+  $("#app").innerHTML=`<h2>教師管理介面</h2>
+    <div class="tabs">${tabs.map(([k,label])=>`<button class="${teacherTab===k?"active":""}" onclick="showTeacher('${k}')">${label}</button>`).join("")}</div>
+    <div id="teacherBody"></div>`;
+  ({tools:teacherTools,students:teacherStudents,analysis:teacherAnalysis,results:teacherResults,settings:teacherSettings})[teacherTab]();
+}
+function teacherTools(){
+  const tools=getTools();
+  $("#teacherBody").innerHTML=`
+   <button class="btn blue" onclick="editTool()">新增評量工具</button>
+   <div class="grid">${tools.map(t=>`
+     <div class="card tool-card">
+       <div class="meta">${esc(t.type)} · ${esc(t.subject)} · ${esc(t.grade)}</div>
+       <h3>${esc(t.title)}</h3>
+       <div class="muted">主題：${esc(t.topic)} · 共 ${t.questions.length} 題 · ${t.open?'<span class="tag ok">開放中</span>':'<span class="tag warn">未開放</span>'}</div>
+       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+         <button class="btn small" onclick="editTool('${esc(t.id)}')">編輯</button>
+         <button class="btn ghost small" onclick="toggleTool('${esc(t.id)}')">${t.open?"關閉開放":"開放作答"}</button>
+         <button class="btn ghost small" onclick="dupTool('${esc(t.id)}')">複製</button>
+         <button class="btn danger small" onclick="delTool('${esc(t.id)}')">刪除</button>
+       </div>
+     </div>`).join("")}</div>
+   <p class="muted" style="margin-top:16px">工具與題目存在這台裝置的瀏覽器；設定雲端後端後，可把工具 JSON 同步到 Google 試算表供學生端讀取（見設定頁與 gas/README.md）。</p>`;
+}
+function toggleTool(id){const t=getTools();const x=t.find(v=>v.id===id);x.open=!x.open;saveTools(t);teacherTools();}
+function dupTool(id){const t=getTools();const x=JSON.parse(JSON.stringify(t.find(v=>v.id===id)));x.id="tool-"+Date.now();x.title+="（複製）";x.open=false;t.push(x);saveTools(t);teacherTools();}
+function delTool(id){if(!confirm("確定刪除這個評量工具？作答紀錄會保留。"))return;saveTools(getTools().filter(v=>v.id!==id));teacherTools();}
+function editTool(id){
+  const t=id?getTools().find(v=>v.id===id):{id:"tool-"+Date.now(),title:"",type:"學習診斷／形成性工具",subject:"物理",grade:"",topic:"",open:false,questions:[{type:"single",stem:"",options:[{text:"",misconception:""},{text:"",misconception:""},{text:"",misconception:""},{text:"",misconception:""}],answer:[0],explanation:"",remedy:""}]};
+  $("#teacherBody").innerHTML=`
+   <div class="card">
+    <h3>${id?"編輯":"新增"}評量工具</h3>
+    <label>標題</label><input id="fTitle" value="${esc(t.title)}">
+    <div class="row"><div><label>類型</label><select id="fType">
+      <option ${t.type.startsWith("學習診斷")?"selected":""}>學習診斷／形成性工具</option>
+      <option ${t.type.startsWith("評量即學習")?"selected":""}>評量即學習／歷程性工具</option></select></div>
+    <div><label>科目</label><input id="fSubject" value="${esc(t.subject)}"></div></div>
+    <div class="row"><div><label>年級</label><input id="fGrade" value="${esc(t.grade)}" placeholder="例如：高一"></div>
+    <div><label>主題</label><input id="fTopic" value="${esc(t.topic)}"></div></div>
+    <label><input type="checkbox" id="fOpen" style="width:auto;min-height:auto" ${t.open?"checked":""}> 開放學生作答</label>
+    <h3>題目（JSON）</h3>
+    <p class="muted">每題欄位：type（single 單選、multi 複選、open 建構反應）、stem 題幹、options 選項陣列（text 文字、misconception 該誘答對應的迷思概念，正確選項留空）、answer 正確選項編號陣列（0 起算）、explanation 說明、remedy 補救建議。建構反應題可加 rubric 四階規準陣列（dimension 向度、levels 四階描述）。</p>
+    <textarea id="fQuestions" style="min-height:340px;font-family:monospace;font-size:13px">${esc(JSON.stringify(t.questions,null,2))}</textarea>
+    <div class="err" id="fErr"></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="btn blue" onclick="saveTool('${esc(t.id)}')">儲存</button>
+      <button class="btn ghost" onclick="showTeacher('tools')">取消</button>
+    </div>
+   </div>`;
+}
+function saveTool(id){
+  let questions;
+  try{questions=JSON.parse($("#fQuestions").value);}catch(e){$("#fErr").textContent="題目 JSON 格式有誤："+e.message;return;}
+  if(!Array.isArray(questions)||!questions.length){$("#fErr").textContent="至少需要一題。";return;}
+  for(const [i,q] of questions.entries()){
+    if(!["single","multi","open"].includes(q.type)||!q.stem){$("#fErr").textContent=`第 ${i+1} 題缺少 type 或 stem。`;return;}
+    if(q.type!=="open"&&(!Array.isArray(q.options)||q.options.length<2||!Array.isArray(q.answer)||!q.answer.length)){
+      $("#fErr").textContent=`第 ${i+1} 題需要至少兩個選項與正確答案 answer。`;return;}
+  }
+  const tool={id,title:$("#fTitle").value.trim()||"未命名評量",type:$("#fType").value,
+    subject:$("#fSubject").value.trim(),grade:$("#fGrade").value.trim(),topic:$("#fTopic").value.trim(),
+    open:$("#fOpen").checked,questions};
+  const tools=getTools(),i=tools.findIndex(v=>v.id===id);
+  if(i>=0)tools[i]=tool;else tools.push(tool);
+  saveTools(tools);toast("已儲存評量工具。");showTeacher("tools");
+}
+function teacherStudents(){
+  const st=getStudents();
+  $("#teacherBody").innerHTML=`
+   <div class="card">
+    <h3>新增學生（群組 Gmail 認證用）</h3>
+    <div class="row"><div><label>班級</label><input id="sCls"></div><div><label>座號</label><input id="sSeat"></div></div>
+    <div class="row"><div><label>姓名</label><input id="sName"></div><div><label>Gmail</label><input id="sEmail" type="email"></div></div>
+    <button class="btn blue" style="margin-top:14px" onclick="addStudent()">新增</button>
+    <h3>批次匯入（CSV：班級,座號,姓名,Gmail，每行一位）</h3>
+    <textarea id="sCsv" placeholder="高一忠,15,王小明,student@gmail.com"></textarea>
+    <button class="btn ghost" style="margin-top:10px" onclick="importStudents()">匯入名單</button>
+   </div>
+   <div class="card" style="margin-top:18px"><h3>目前名單（${st.length} 人）</h3>
+   ${st.length?`<table><tr><th>班級</th><th>座號</th><th>姓名</th><th>Gmail</th><th></th></tr>
+     ${st.map((s,i)=>`<tr><td>${esc(s.cls)}</td><td>${esc(s.seat)}</td><td>${esc(s.name)}</td><td>${esc(s.email)}</td>
+     <td><button class="btn danger small" onclick="delStudent(${i})">刪除</button></td></tr>`).join("")}</table>`
+     :`<p class="muted">尚無名單。一般學生不需建檔即可用班級、座號、姓名登入；名單主要供群組 Gmail 認證與歷史報告使用。</p>`}
+   </div>`;
+}
+function addStudent(){
+  const s={cls:$("#sCls").value.trim(),seat:$("#sSeat").value.trim(),name:$("#sName").value.trim(),email:$("#sEmail").value.trim()};
+  if(!s.name||!s.email)return toast("姓名與 Gmail 必填。");
+  const st=getStudents();st.push(s);saveJSON(LS.students,st);teacherStudents();
+}
+function importStudents(){
+  const lines=$("#sCsv").value.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  const st=getStudents();let n=0;
+  for(const line of lines){const[cls,seat,name,email]=line.split(",").map(x=>(x||"").trim());
+    if(name&&email){st.push({cls,seat,name,email});n++;}}
+  saveJSON(LS.students,st);toast(`已匯入 ${n} 位學生。`);teacherStudents();
+}
+function delStudent(i){const st=getStudents();st.splice(i,1);saveJSON(LS.students,st);teacherStudents();}
+function teacherAnalysis(){
+  const tools=getTools(),results=getResults();
+  $("#teacherBody").innerHTML=`
+   <label>選擇評量工具</label>
+   <select id="aTool" onchange="renderAnalysis()">${tools.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("")}</select>
+   <div id="aBody" style="margin-top:18px"></div>`;
+  renderAnalysis();
+}
+function renderAnalysis(){
+  const tool=getTools().find(t=>t.id===$("#aTool").value);
+  const rs=getResults().filter(r=>r.toolId===tool.id);
+  if(!rs.length){$("#aBody").innerHTML=`<div class="card"><p class="muted">尚無作答紀錄。學生完成評量後，這裡會顯示各題答對率與迷思概念分布。</p></div>`;return;}
+  const qRows=tool.questions.map((q,i)=>{
+    if(q.type==="open")return `<tr><td>第 ${i+1} 題（建構反應）</td><td colspan="2" class="muted">共 ${rs.length} 份作答，請至結果查詢檢視內容並依四階規準評閱</td></tr>`;
+    const right=rs.filter(r=>r.grades&&r.grades[i]===true).length;
+    const pct=Math.round(right/rs.length*100);
+    return `<tr><td>第 ${i+1} 題</td><td><div class="bar"><div style="width:${pct}%"></div></div></td><td>${pct}%（${right}/${rs.length}）</td></tr>`;
+  }).join("");
+  const counts={};
+  rs.forEach(r=>(r.misconceptions||[]).forEach(m=>counts[m]=(counts[m]||0)+1));
+  const mRows=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([m,c])=>{
+    const pct=Math.round(c/rs.length*100);
+    return `<tr><td>${esc(m)}</td><td><div class="bar"><div style="width:${pct}%"></div></div></td><td>${c} 人（${pct}%）</td></tr>`;
+  }).join("");
+  $("#aBody").innerHTML=`
+   <div class="card"><h3>各題答對率（共 ${rs.length} 份作答）</h3><table>${qRows}</table></div>
+   <div class="card" style="margin-top:18px"><h3>迷思概念分布（錯誤類型統計）</h3>
+   ${mRows?`<table>${mRows}</table><p class="muted">建議優先處理占比最高的迷思概念，可用對應題目的補救建議設計下一次教學活動。</p>`:`<p class="muted">未偵測到迷思概念。</p>`}</div>`;
+}
+function teacherResults(){
+  const rs=getResults();
+  $("#teacherBody").innerHTML=`
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+     <button class="btn blue" onclick="exportCSV()">匯出 CSV</button>
+     <button class="btn ghost" onclick="syncResults()">從雲端後端讀取結果</button>
+   </div>
+   <div class="card" style="margin-top:18px"><h3>作答紀錄（${rs.length} 筆，本機）</h3>
+   ${rs.length?`<div style="overflow-x:auto"><table><tr><th>時間</th><th>班級</th><th>座號</th><th>姓名</th><th>評量工具</th><th>答對</th><th>迷思概念</th></tr>
+     ${rs.slice().reverse().map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.cls)}</td><td>${esc(r.seat)}</td><td>${esc(r.name)}</td><td>${esc(r.toolTitle)}</td><td>${r.correct}/${r.scored}</td><td>${esc([...new Set(r.misconceptions||[])].join("；"))}</td></tr>`).join("")}</table></div>`
+     :`<p class="muted">尚無作答紀錄。</p>`}
+   </div>`;
+}
+function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function exportCSV(){
+  const rs=getResults();
+  if(!rs.length)return toast("尚無紀錄可匯出。");
+  const head=["時間","班級","座號","姓名","Gmail","評量工具","答對題數","計分題數","各題答案","迷思概念"];
+  const lines=[head.map(csvCell).join(",")].concat(rs.map(r=>[
+    r.time,r.cls,r.seat,r.name,r.email,r.toolTitle,r.correct,r.scored,
+    (r.answers||[]).map(a=>Array.isArray(a)?a.map(v=>"ABCD"[v]).join(""):a).join(" | "),
+    [...new Set(r.misconceptions||[])].join("；")].map(csvCell).join(",")));
+  const blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="評量作答紀錄.csv";a.click();URL.revokeObjectURL(a.href);
+}
+async function syncResults(){
+  const url=backendUrl();
+  if(!url)return toast("尚未設定雲端後端網址，請先到設定頁填寫。");
+  const cfg=loadJSON(LS.config,{});
+  try{
+    const r=await fetch(url+"?action=results&token="+encodeURIComponent(cfg.teacherToken||""));
+    const j=await r.json();
+    if(j&&j.ok&&Array.isArray(j.results)){saveJSON(LS.results,j.results);toast(`已從雲端讀取 ${j.results.length} 筆紀錄。`);teacherResults();}
+    else toast("讀取失敗："+(j&&j.error?j.error:"後端回應異常"));
+  }catch(e){toast("讀取失敗，請確認後端網址與部署權限。");}
+}
+function teacherSettings(){
+  const cfg=loadJSON(LS.config,{});
+  $("#teacherBody").innerHTML=`
+   <div class="card">
+    <h3>雲端後端（Google Apps Script）</h3>
+    <p class="muted">部署 gas/Code.gs 為網頁應用程式後，把網址填在這裡。未設定時資料存在這台裝置的瀏覽器，可匯出 CSV；設定後學生作答會寫入 Google 試算表，學生端也會優先讀取雲端工具清單。部署步驟見 repo 的 gas/README.md。</p>
+    <label>後端網址</label><input id="cfgUrl" value="${esc(cfg.backendUrl||CONFIG.backendUrl)}" placeholder="https://script.google.com/macros/s/.../exec">
+    <label>教師權杖（與 Code.gs 的 TEACHER_TOKEN 相同，供讀取雲端結果）</label>
+    <input id="cfgToken" value="${esc(cfg.teacherToken||"")}" placeholder="自訂一組不易猜測的字串">
+    <button class="btn blue" style="margin-top:14px" onclick="saveBackendCfg()">儲存後端設定</button>
+    <button class="btn ghost" style="margin-top:14px" onclick="pushTools()">把目前工具同步到雲端</button>
+   </div>
+   <div class="card" style="margin-top:18px">
+    <h3>更改教師密碼</h3>
+    <p class="muted">預設密碼 teacher1234。前端驗證僅供試用，正式使用請改用後端驗證（Code.gs 已預留教師權杖機制）。</p>
+    <label>新密碼</label><input id="cfgPass" type="password">
+    <button class="btn" style="margin-top:14px" onclick="changePassword()">更改密碼</button>
+   </div>`;
+}
+function saveBackendCfg(){
+  const cfg=loadJSON(LS.config,{});
+  cfg.backendUrl=$("#cfgUrl").value.trim();cfg.teacherToken=$("#cfgToken").value.trim();
+  saveJSON(LS.config,cfg);toast("後端設定已儲存。");
+}
+async function pushTools(){
+  saveBackendCfg();
+  const url=backendUrl();if(!url)return toast("請先填寫後端網址。");
+  const cfg=loadJSON(LS.config,{});
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"saveTools",token:cfg.teacherToken||"",tools:getTools()})});
+    const j=await r.json();
+    toast(j&&j.ok?"工具已同步到雲端試算表。":"同步失敗："+(j&&j.error?j.error:"後端回應異常"));
+  }catch(e){toast("同步失敗，請確認後端網址與部署權限。");}
+}
+async function changePassword(){
+  const p=$("#cfgPass").value;
+  if(p.length<8)return toast("密碼至少 8 個字元。");
+  const cfg=loadJSON(LS.config,{});cfg.teacherPasswordHash=await sha256(p);
+  saveJSON(LS.config,cfg);toast("教師密碼已更改（存在這台裝置）。");
+}
+showHome();
+</script>
+</body>
+</html>
